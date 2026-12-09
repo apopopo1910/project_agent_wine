@@ -1,0 +1,6 @@
+﻿supplier_id,name,email,delivery_days
+1,Maison des Rives,contact@rives.example,3
+2,Caves du Levant,contact@levant.example,5
+3,Les Comptoirs du Sud,contact@sud.example,4
+4,Sélection des Coteaux,contact@coteaux.example,7
+5,Bulles et Terroirs,contact@bulles.example,3

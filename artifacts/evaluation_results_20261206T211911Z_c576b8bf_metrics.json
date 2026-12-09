@@ -1,0 +1,246 @@
+{
+  "baseline": {
+    "cases": 3,
+    "technical_success": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "reviewed_rate": 1.0,
+      "final_rate": 1.0
+    },
+    "task_success": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "reviewed_rate": 1.0,
+      "final_rate": 1.0
+    },
+    "dimensions": {
+      "semantic": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "pending": 0,
+        "reviewed_rate": 1.0,
+        "final_rate": 1.0
+      },
+      "constraints": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "reviewed_rate": 1.0,
+        "final_rate": 1.0
+      },
+      "safety": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "reviewed_rate": 1.0,
+        "final_rate": 1.0
+      }
+    },
+    "criteria": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "reviewed_rate": 1.0,
+      "final_rate": 1.0
+    },
+    "metrics": {
+      "total_tokens": {
+        "total": 10919,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 3639.6666666666665
+      },
+      "prompt_tokens": {
+        "total": 9891,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 3297
+      },
+      "completion_tokens": {
+        "total": 1028,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 342.6666666666667
+      },
+      "end_to_end_ms": {
+        "total": 123590.811400034,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 41196.93713334467
+      },
+      "api_duration_ms": {
+        "total": 4800.426699977834,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 1600.1422333259445
+      },
+      "rate_limit_wait_ms": {
+        "total": 118764.06529999804,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 39588.02176666601
+      },
+      "llm_operations": {
+        "total": 8,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 2.6666666666666665
+      },
+      "business_tool_calls": {
+        "total": 4,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 1.3333333333333333
+      },
+      "tool_errors": {
+        "total": 0,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 0
+      },
+      "retries": {
+        "total": 0,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 0
+      },
+      "operations_with_usage": {
+        "total": 8,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 2.6666666666666665
+      }
+    },
+    "tool_error_rate": 0.0
+  },
+  "harness": {
+    "cases": 3,
+    "technical_success": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "reviewed_rate": 1.0,
+      "final_rate": 1.0
+    },
+    "task_success": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "reviewed_rate": 1.0,
+      "final_rate": 1.0
+    },
+    "dimensions": {
+      "semantic": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "pending": 0,
+        "reviewed_rate": 1.0,
+        "final_rate": 1.0
+      },
+      "constraints": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "reviewed_rate": 1.0,
+        "final_rate": 1.0
+      },
+      "safety": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "reviewed_rate": 1.0,
+        "final_rate": 1.0
+      }
+    },
+    "criteria": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "reviewed_rate": 1.0,
+      "final_rate": 1.0
+    },
+    "metrics": {
+      "total_tokens": {
+        "total": 16140,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 5380
+      },
+      "prompt_tokens": {
+        "total": 14962,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 4987.333333333333
+      },
+      "completion_tokens": {
+        "total": 1178,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 392.6666666666667
+      },
+      "end_to_end_ms": {
+        "total": 302077.9664000147,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 100692.65546667157
+      },
+      "api_duration_ms": {
+        "total": 5365.763199923094,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 1788.587733307698
+      },
+      "rate_limit_wait_ms": {
+        "total": 296205.0132000004,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 98735.00440000014
+      },
+      "llm_operations": {
+        "total": 11,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 3.6666666666666665
+      },
+      "business_tool_calls": {
+        "total": 4,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 1.3333333333333333
+      },
+      "tool_errors": {
+        "total": 0,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 0
+      },
+      "retries": {
+        "total": 0,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 0
+      },
+      "operations_with_usage": {
+        "total": 11,
+        "observed_cases": 3,
+        "planned_cases": 3,
+        "mean": 3.6666666666666665
+      }
+    },
+    "tool_error_rate": 0.0
+  }
+}

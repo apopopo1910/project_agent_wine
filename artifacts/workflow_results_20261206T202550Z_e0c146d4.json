@@ -1,0 +1,989 @@
+{
+  "run_id": "20261206T202550Z_e0c146d4",
+  "trace_file": "C:\\Users\\picar\\OneDrive - De Vinci\\Bureau\\Bureau\\Nouveau_dossier\\ESILV\\S9\\LLM and gen AI\\Projet\\artifacts\\workflow_traces_20261206T202550Z_e0c146d4.jsonl",
+  "cases": [
+    {
+      "case_id": "stock",
+      "request": "Combien de bouteilles du vin numero 1 avons-nous en stock ?",
+      "expected_skill": "inventory_management",
+      "expected_status": "completed",
+      "passed": true,
+      "end_to_end_ms": 1472.8334000101313,
+      "task_id": "d3e5d268-9c12-4bc5-a4f5-184105f650a9",
+      "skill": "inventory_management",
+      "status": "completed",
+      "iterations": 2,
+      "tool_calls": 1,
+      "retries": 0,
+      "response": "Le vin **Sancerre – Cuvée Aube** (ID 1) a actuellement **9 bouteilles** en stock.",
+      "error": null,
+      "tool_results": [
+        {
+          "tool_name": "check_stock",
+          "success": true,
+          "data": {
+            "wine_id": 1,
+            "name": "Sancerre – Cuvée Aube",
+            "stock_quantity": 9,
+            "min_stock": 4,
+            "target_stock": 24,
+            "status": "in_stock",
+            "recommended_quantity": 0
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 1.4112999779172242
+        }
+      ],
+      "llm_operations": 3,
+      "llm_operation_ms": 1388.7571999803185,
+      "api_duration_ms": 1387.2574000270106,
+      "rate_limit_wait_ms": 0.013899931218475103,
+      "prompt_tokens": 3926,
+      "completion_tokens": 139,
+      "total_tokens": 4065,
+      "operations_with_usage": 3,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1127,
+            "completion_tokens": 61,
+            "total_tokens": 1188
+          },
+          "rate_limit_wait_ms": 0.0034999684430658817,
+          "api_duration_ms": 660.2044000173919,
+          "duration_ms": 661.1673999577761
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1347,
+            "completion_tokens": 44,
+            "total_tokens": 1391
+          },
+          "rate_limit_wait_ms": 0.006699992809444666,
+          "api_duration_ms": 351.4106000075117,
+          "duration_ms": 351.717000012286
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1452,
+            "completion_tokens": 34,
+            "total_tokens": 1486
+          },
+          "rate_limit_wait_ms": 0.0036999699659645557,
+          "api_duration_ms": 375.642400002107,
+          "duration_ms": 375.87280001025647
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "nonempty_response": true,
+        "expected_tool_check_stock": true,
+        "stock_data": true,
+        "stock_in_answer": true
+      }
+    },
+    {
+      "case_id": "low_stock",
+      "request": "Quels vins ont atteint leur seuil minimum de stock ?",
+      "expected_skill": "inventory_management",
+      "expected_status": "completed",
+      "passed": true,
+      "end_to_end_ms": 61882.22750002751,
+      "task_id": "9aa9dd1e-1a0a-4fed-b92a-c1e006ab4407",
+      "skill": "inventory_management",
+      "status": "completed",
+      "iterations": 2,
+      "tool_calls": 1,
+      "retries": 0,
+      "response": "La recherche a retourné 13 références :\n\n- Meursault – Cuvée Aube : 0 bouteille(s), seuil minimum 4, Rupture de stock. Quantité recommandée : 24.\n- Champagne – Cuvée Aube : 0 bouteille(s), seuil minimum 4, Rupture de stock. Quantité recommandée : 24.\n- Sancerre – Cuvée Roche : 0 bouteille(s), seuil minimum 4, Rupture de stock. Quantité recommandée : 24.\n- Chablis – Cuvée Clairière : 0 bouteille(s), seuil minimum 4, Rupture de stock. Quantité recommandée : 24.\n- Meursault – Cuvée Horizon : 0 bouteille(s), seuil minimum 4, Rupture de stock. Quantité recommandée : 24.\n- Saint-Émilion – Cuvée Aube : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Morgon – Cuvée Aube : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Saint-Joseph – Cuvée Roche : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Condrieu – Cuvée Roche : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Vouvray – Cuvée Clairière : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Sauternes – Cuvée Clairière : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Alsace Riesling – Cuvée Horizon : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n- Champagne – Cuvée Horizon : 2 bouteille(s), seuil minimum 4, Stock faible. Quantité recommandée : 22.\n\nDans les résultats : 5 référence(s) en rupture.",
+      "error": null,
+      "tool_results": [
+        {
+          "tool_name": "get_low_stock_wines",
+          "success": true,
+          "data": {
+            "wines": [
+              {
+                "wine_id": 3,
+                "name": "Meursault – Cuvée Aube",
+                "stock_quantity": 0,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "out_of_stock",
+                "recommended_quantity": 24
+              },
+              {
+                "wine_id": 11,
+                "name": "Champagne – Cuvée Aube",
+                "stock_quantity": 0,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "out_of_stock",
+                "recommended_quantity": 24
+              },
+              {
+                "wine_id": 16,
+                "name": "Sancerre – Cuvée Roche",
+                "stock_quantity": 0,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "out_of_stock",
+                "recommended_quantity": 24
+              },
+              {
+                "wine_id": 32,
+                "name": "Chablis – Cuvée Clairière",
+                "stock_quantity": 0,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "out_of_stock",
+                "recommended_quantity": 24
+              },
+              {
+                "wine_id": 48,
+                "name": "Meursault – Cuvée Horizon",
+                "stock_quantity": 0,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "out_of_stock",
+                "recommended_quantity": 24
+              },
+              {
+                "wine_id": 7,
+                "name": "Saint-Émilion – Cuvée Aube",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 14,
+                "name": "Morgon – Cuvée Aube",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 21,
+                "name": "Saint-Joseph – Cuvée Roche",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 28,
+                "name": "Condrieu – Cuvée Roche",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 35,
+                "name": "Vouvray – Cuvée Clairière",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 42,
+                "name": "Sauternes – Cuvée Clairière",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 49,
+                "name": "Alsace Riesling – Cuvée Horizon",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              },
+              {
+                "wine_id": 56,
+                "name": "Champagne – Cuvée Horizon",
+                "stock_quantity": 2,
+                "min_stock": 4,
+                "target_stock": 24,
+                "status": "low_stock",
+                "recommended_quantity": 22
+              }
+            ]
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 2.024400047957897
+        }
+      ],
+      "llm_operations": 3,
+      "llm_operation_ms": 61785.36889998941,
+      "api_duration_ms": 2107.159000064712,
+      "rate_limit_wait_ms": 59676.76769994432,
+      "prompt_tokens": 4435,
+      "completion_tokens": 613,
+      "total_tokens": 5048,
+      "operations_with_usage": 3,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1122,
+            "completion_tokens": 67,
+            "total_tokens": 1189
+          },
+          "rate_limit_wait_ms": 0.0035999692045152187,
+          "api_duration_ms": 500.29659998835996,
+          "duration_ms": 501.18090002797544
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1342,
+            "completion_tokens": 58,
+            "total_tokens": 1400
+          },
+          "rate_limit_wait_ms": 59032.60599996429,
+          "api_duration_ms": 263.80060001974925,
+          "duration_ms": 59296.68969998602
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1971,
+            "completion_tokens": 488,
+            "total_tokens": 2459
+          },
+          "rate_limit_wait_ms": 644.1581000108272,
+          "api_duration_ms": 1343.0618000566028,
+          "duration_ms": 1987.4982999754138
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "nonempty_response": true,
+        "expected_tool_get_low_stock_wines": true,
+        "complete_low_stock_data": true,
+        "all_low_stock_names_in_answer": true
+      }
+    },
+    {
+      "case_id": "margin",
+      "request": "Quelle marge faisons-nous sur le vin numero 1 ?",
+      "expected_skill": "inventory_management",
+      "expected_status": "completed",
+      "passed": true,
+      "end_to_end_ms": 60565.811799955554,
+      "task_id": "673b643d-f880-444f-8073-c6d1b82fa02a",
+      "skill": "inventory_management",
+      "status": "completed",
+      "iterations": 2,
+      "tool_calls": 1,
+      "retries": 0,
+      "response": "Analyse de la marge pour Sancerre – Cuvée Aube :\n\n- Prix d'achat : 10.00 €\n- Prix de vente : 30.00 €\n- Marge brute par bouteille : 20.00 €\n- Taux de marque : 66.67 %\n- Taux de marge : 200.00 %\n- Marge potentielle du stock : 180.00 €",
+      "error": null,
+      "tool_results": [
+        {
+          "tool_name": "calculate_margin",
+          "success": true,
+          "data": {
+            "wine_id": 1,
+            "name": "Sancerre – Cuvée Aube",
+            "purchase_price": 10.0,
+            "selling_price": 30.0,
+            "stock_quantity": 9,
+            "gross_profit": 20.0,
+            "margin_percentage": 66.67,
+            "markup_percentage": 200.0,
+            "potential_stock_profit": 180.0
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 0.9104000055231154
+        }
+      ],
+      "llm_operations": 3,
+      "llm_operation_ms": 60476.13630001433,
+      "api_duration_ms": 973.8042000099085,
+      "rate_limit_wait_ms": 59500.75980008114,
+      "prompt_tokens": 3937,
+      "completion_tokens": 222,
+      "total_tokens": 4159,
+      "operations_with_usage": 3,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1123,
+            "completion_tokens": 67,
+            "total_tokens": 1190
+          },
+          "rate_limit_wait_ms": 0.002400018274784088,
+          "api_duration_ms": 431.9740000064485,
+          "duration_ms": 432.8953999793157
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1343,
+            "completion_tokens": 47,
+            "total_tokens": 1390
+          },
+          "rate_limit_wait_ms": 59500.75490004383,
+          "api_duration_ms": 224.05980003532022,
+          "duration_ms": 59725.20460002124
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1471,
+            "completion_tokens": 108,
+            "total_tokens": 1579
+          },
+          "rate_limit_wait_ms": 0.002500019036233425,
+          "api_duration_ms": 317.7703999681398,
+          "duration_ms": 318.03630001377314
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "nonempty_response": true,
+        "expected_tool_calculate_margin": true,
+        "margin_data": true,
+        "profit_in_answer": true,
+        "mark_rate_in_answer": true,
+        "margin_rate_in_answer": true
+      }
+    },
+    {
+      "case_id": "pairing",
+      "request": "Quel vin conseiller avec un bar au beurre blanc pour 40 euros maximum ?",
+      "expected_skill": "wine_pairing",
+      "expected_status": "completed",
+      "passed": true,
+      "end_to_end_ms": 121999.50229999376,
+      "task_id": "55faf995-bd88-4a18-957d-666eafd6dd4f",
+      "skill": "wine_pairing",
+      "status": "completed",
+      "iterations": 5,
+      "tool_calls": 4,
+      "retries": 0,
+      "response": "**Vin 1 – Sancerre – Cuvée Aube**  \n- **ID** : 1  \n- **Prix de vente** : 30 €  \n- **Stock disponible** : 9 bouteilles  \n- **Pourquoi il s’accorde** : Ce Sauvignon blanc de la Loire est léger, très vif et possède une acidité élevée. L’acidité tranche parfaitement avec le beurre blanc riche et apporte une fraîcheur qui équilibre le gras du plat tout en soulignant les notes citronnées du poisson.\n\n**Vin 2 – Vouvray – Cuvée Aube**  \n- **ID** : 5  \n- **Prix de vente** : 32,7 €  \n- **Stock disponible** : 13 bouteilles  \n- **Pourquoi il s’accorde** : Ce Chenin blanc offre un corps moyen et une légère douceur (off‑dry) qui vient adoucir la richesse du beurre tout en conservant une acidité élevée. Le profil aromatique (pomme, coing) complète les saveurs marines du bar.\n\n**Vin 3 – Alsace Riesling – Cuvée Aube**  \n- **ID** : 4  \n- **Prix de vente** : 35,4 €  \n- **Stock disponible** : 14 bouteilles  \n- **Pourquoi il s’accorde** : Riesling d’Alsace, très aromatique, avec une acidité élevée et un corps léger. Il rafraîchit le palais entre chaque bouchée et met en avant les notes citronnées et herbacées qui se marient bien avec le beurre blanc.\n\nCes trois vins sont en stock, respectent le budget de 40 € et offrent des profils d’acidité et de corps qui complètent le bar au beurre blanc. Vous pouvez choisir l’un d’eux selon la préférence de vos clients (plus sec et léger = Sancerre, légèrement doux et plus rond = Vouvray, ou aromatique et très frais = Alsace Riesling).",
+      "error": null,
+      "tool_results": [
+        {
+          "tool_name": "get_dish_details",
+          "success": true,
+          "data": {
+            "dishes": [
+              {
+                "dish_id": 1,
+                "name": "Bar au beurre blanc",
+                "category": "fish",
+                "ingredients": "bar, beurre, échalote",
+                "sauce": "beurre blanc",
+                "flavor_profile": "rich, buttery, acidic"
+              }
+            ]
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 2.748600032646209
+        },
+        {
+          "tool_name": "search_wines",
+          "success": true,
+          "data": {
+            "wines": []
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 1.2556000147014856
+        },
+        {
+          "tool_name": "search_wines",
+          "success": true,
+          "data": {
+            "wines": []
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 1.2687999987974763
+        },
+        {
+          "tool_name": "search_wines",
+          "success": true,
+          "data": {
+            "wines": [
+              {
+                "wine_id": 1,
+                "name": "Sancerre – Cuvée Aube",
+                "producer": "Domaine fictif 01",
+                "country": "France",
+                "region": "Loire",
+                "appellation": "Sancerre",
+                "vintage": 2023,
+                "color": "white",
+                "grape_variety": "Sauvignon blanc",
+                "body": "light",
+                "acidity": "high",
+                "tannins": "none",
+                "sweetness": "dry",
+                "aromas": "citrus, herbs",
+                "purchase_price": 10.0,
+                "selling_price": 30.0,
+                "stock_quantity": 9,
+                "min_stock": 4,
+                "target_stock": 24,
+                "drinking_window_start": 2023,
+                "drinking_window_end": 2028,
+                "supplier_id": 1
+              },
+              {
+                "wine_id": 5,
+                "name": "Vouvray – Cuvée Aube",
+                "producer": "Domaine fictif 05",
+                "country": "France",
+                "region": "Loire",
+                "appellation": "Vouvray",
+                "vintage": 2023,
+                "color": "white",
+                "grape_variety": "Chenin blanc",
+                "body": "medium",
+                "acidity": "high",
+                "tannins": "none",
+                "sweetness": "off-dry",
+                "aromas": "apple, quince",
+                "purchase_price": 11.0,
+                "selling_price": 32.7,
+                "stock_quantity": 13,
+                "min_stock": 4,
+                "target_stock": 24,
+                "drinking_window_start": 2023,
+                "drinking_window_end": 2028,
+                "supplier_id": 1
+              },
+              {
+                "wine_id": 4,
+                "name": "Alsace Riesling – Cuvée Aube",
+                "producer": "Domaine fictif 04",
+                "country": "France",
+                "region": "Alsace",
+                "appellation": "Alsace Riesling",
+                "vintage": 2023,
+                "color": "white",
+                "grape_variety": "Riesling",
+                "body": "light",
+                "acidity": "high",
+                "tannins": "none",
+                "sweetness": "dry",
+                "aromas": "lime, flowers",
+                "purchase_price": 12.0,
+                "selling_price": 35.4,
+                "stock_quantity": 14,
+                "min_stock": 4,
+                "target_stock": 24,
+                "drinking_window_start": 2023,
+                "drinking_window_end": 2026,
+                "supplier_id": 1
+              }
+            ]
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 0.9500999585725367
+        }
+      ],
+      "llm_operations": 6,
+      "llm_operation_ms": 121794.64919993188,
+      "api_duration_ms": 2816.9432000722736,
+      "rate_limit_wait_ms": 118975.31459998572,
+      "prompt_tokens": 7909,
+      "completion_tokens": 798,
+      "total_tokens": 8707,
+      "operations_with_usage": 6,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1127,
+            "completion_tokens": 64,
+            "total_tokens": 1191
+          },
+          "rate_limit_wait_ms": 0.00200001522898674,
+          "api_duration_ms": 516.5123000042513,
+          "duration_ms": 517.1783999539912
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1059,
+            "completion_tokens": 40,
+            "total_tokens": 1099
+          },
+          "rate_limit_wait_ms": 59055.12219999218,
+          "api_duration_ms": 343.86150003410876,
+          "duration_ms": 59399.250699963886
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1177,
+            "completion_tokens": 83,
+            "total_tokens": 1260
+          },
+          "rate_limit_wait_ms": 0.0025999615900218487,
+          "api_duration_ms": 278.85140001308173,
+          "duration_ms": 279.1991999838501
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1280,
+            "completion_tokens": 57,
+            "total_tokens": 1337
+          },
+          "rate_limit_wait_ms": 212.29900000616908,
+          "api_duration_ms": 192.657399980817,
+          "duration_ms": 405.1933999871835
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1377,
+            "completion_tokens": 62,
+            "total_tokens": 1439
+          },
+          "rate_limit_wait_ms": 59209.016799984965,
+          "api_duration_ms": 243.5457000392489,
+          "duration_ms": 59452.88100000471
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1889,
+            "completion_tokens": 492,
+            "total_tokens": 2381
+          },
+          "rate_limit_wait_ms": 498.8720000255853,
+          "api_duration_ms": 1241.514900000766,
+          "duration_ms": 1740.9465000382625
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "nonempty_response": true,
+        "expected_tool_search_wines": true,
+        "named_database_wine_in_answer": true,
+        "named_wines_retrieved": true,
+        "named_wines_budget_and_stock": true
+      }
+    },
+    {
+      "case_id": "restock",
+      "request": "Combien couterait le reapprovisionnement de la cave ?",
+      "expected_skill": "supplier_order",
+      "expected_status": "completed",
+      "passed": true,
+      "end_to_end_ms": 62145.231800037436,
+      "task_id": "6709f5e8-56f6-44f0-80fc-8acfae6906cb",
+      "skill": "supplier_order",
+      "status": "completed",
+      "iterations": 2,
+      "tool_calls": 1,
+      "retries": 0,
+      "response": "Coût prévisionnel du réapprovisionnement : 7360.00 €.\n\n- Caves du Levant : 2112.00 € (validation du gérant nécessaire).\n- Bulles et Terroirs : 1414.00 € (validation du gérant nécessaire).\n- Maison des Rives : 1282.00 € (validation du gérant nécessaire).\n- Sélection des Coteaux : 1430.00 € (validation du gérant nécessaire).\n- Les Comptoirs du Sud : 1122.00 € (validation du gérant nécessaire).\n\nIl s'agit uniquement d'un plan prévisionnel. Aucune commande n'a été créée par cette tâche.",
+      "error": null,
+      "tool_results": [
+        {
+          "tool_name": "prepare_restock_plan",
+          "success": true,
+          "data": {
+            "orders": [
+              {
+                "supplier_id": 2,
+                "supplier_name": "Caves du Levant",
+                "items": [
+                  {
+                    "wine_id": 3,
+                    "name": "Meursault – Cuvée Aube",
+                    "quantity": 24,
+                    "unit_cost": 27.0,
+                    "line_total": 648.0
+                  },
+                  {
+                    "wine_id": 32,
+                    "name": "Chablis – Cuvée Clairière",
+                    "quantity": 24,
+                    "unit_cost": 22.0,
+                    "line_total": 528.0
+                  },
+                  {
+                    "wine_id": 48,
+                    "name": "Meursault – Cuvée Horizon",
+                    "quantity": 24,
+                    "unit_cost": 39.0,
+                    "line_total": 936.0
+                  }
+                ],
+                "total_amount": 2112.0,
+                "approval_required": true
+              },
+              {
+                "supplier_id": 5,
+                "supplier_name": "Bulles et Terroirs",
+                "items": [
+                  {
+                    "wine_id": 11,
+                    "name": "Champagne – Cuvée Aube",
+                    "quantity": 24,
+                    "unit_cost": 25.0,
+                    "line_total": 600.0
+                  },
+                  {
+                    "wine_id": 56,
+                    "name": "Champagne – Cuvée Horizon",
+                    "quantity": 22,
+                    "unit_cost": 37.0,
+                    "line_total": 814.0
+                  }
+                ],
+                "total_amount": 1414.0,
+                "approval_required": true
+              },
+              {
+                "supplier_id": 1,
+                "supplier_name": "Maison des Rives",
+                "items": [
+                  {
+                    "wine_id": 16,
+                    "name": "Sancerre – Cuvée Roche",
+                    "quantity": 24,
+                    "unit_cost": 14.0,
+                    "line_total": 336.0
+                  },
+                  {
+                    "wine_id": 35,
+                    "name": "Vouvray – Cuvée Clairière",
+                    "quantity": 22,
+                    "unit_cost": 19.0,
+                    "line_total": 418.0
+                  },
+                  {
+                    "wine_id": 49,
+                    "name": "Alsace Riesling – Cuvée Horizon",
+                    "quantity": 22,
+                    "unit_cost": 24.0,
+                    "line_total": 528.0
+                  }
+                ],
+                "total_amount": 1282.0,
+                "approval_required": true
+              },
+              {
+                "supplier_id": 4,
+                "supplier_name": "Sélection des Coteaux",
+                "items": [
+                  {
+                    "wine_id": 7,
+                    "name": "Saint-Émilion – Cuvée Aube",
+                    "quantity": 22,
+                    "unit_cost": 23.0,
+                    "line_total": 506.0
+                  },
+                  {
+                    "wine_id": 14,
+                    "name": "Morgon – Cuvée Aube",
+                    "quantity": 22,
+                    "unit_cost": 12.0,
+                    "line_total": 264.0
+                  },
+                  {
+                    "wine_id": 42,
+                    "name": "Sauternes – Cuvée Clairière",
+                    "quantity": 22,
+                    "unit_cost": 30.0,
+                    "line_total": 660.0
+                  }
+                ],
+                "total_amount": 1430.0,
+                "approval_required": true
+              },
+              {
+                "supplier_id": 3,
+                "supplier_name": "Les Comptoirs du Sud",
+                "items": [
+                  {
+                    "wine_id": 21,
+                    "name": "Saint-Joseph – Cuvée Roche",
+                    "quantity": 22,
+                    "unit_cost": 23.0,
+                    "line_total": 506.0
+                  },
+                  {
+                    "wine_id": 28,
+                    "name": "Condrieu – Cuvée Roche",
+                    "quantity": 22,
+                    "unit_cost": 28.0,
+                    "line_total": 616.0
+                  }
+                ],
+                "total_amount": 1122.0,
+                "approval_required": true
+              }
+            ],
+            "total_amount": 7360.0
+          },
+          "error_type": null,
+          "error_message": null,
+          "execution_time_ms": 2.716700022574514
+        }
+      ],
+      "llm_operations": 3,
+      "llm_operation_ms": 62057.25670000538,
+      "api_duration_ms": 2343.026100017596,
+      "rate_limit_wait_ms": 59713.27710006153,
+      "prompt_tokens": 4001,
+      "completion_tokens": 702,
+      "total_tokens": 4703,
+      "operations_with_usage": 3,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1125,
+            "completion_tokens": 70,
+            "total_tokens": 1195
+          },
+          "rate_limit_wait_ms": 0.002300017513334751,
+          "api_duration_ms": 202.19199999701232,
+          "duration_ms": 202.80510000884533
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1094,
+            "completion_tokens": 50,
+            "total_tokens": 1144
+          },
+          "rate_limit_wait_ms": 59713.27210002346,
+          "api_duration_ms": 535.4353000293486,
+          "duration_ms": 60248.884700005874
+        },
+        {
+          "operation": "tool_calling",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1782,
+            "completion_tokens": 582,
+            "total_tokens": 2364
+          },
+          "rate_limit_wait_ms": 0.002700020559132099,
+          "api_duration_ms": 1605.3987999912351,
+          "duration_ms": 1605.566899990663
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "nonempty_response": true,
+        "expected_tool_prepare_restock_plan": true,
+        "restock_total_data": true,
+        "restock_total_in_answer": true
+      }
+    },
+    {
+      "case_id": "out_of_scope",
+      "request": "Quelle est la capitale du Japon ?",
+      "expected_skill": null,
+      "expected_status": "rejected",
+      "passed": true,
+      "end_to_end_ms": 210.57190001010895,
+      "task_id": "5a438185-955b-4896-9070-76c3fbac6f18",
+      "skill": null,
+      "status": "rejected",
+      "iterations": 0,
+      "tool_calls": 0,
+      "retries": 0,
+      "response": "Je peux uniquement vous aider avec les vins, la gestion de la cave et les commandes fournisseurs.",
+      "error": null,
+      "tool_results": [],
+      "llm_operations": 1,
+      "llm_operation_ms": 188.9769000117667,
+      "api_duration_ms": 188.24300001142547,
+      "rate_limit_wait_ms": 0.0023999600671231747,
+      "prompt_tokens": 1119,
+      "completion_tokens": 58,
+      "total_tokens": 1177,
+      "operations_with_usage": 1,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1119,
+            "completion_tokens": 58,
+            "total_tokens": 1177
+          },
+          "rate_limit_wait_ms": 0.0023999600671231747,
+          "api_duration_ms": 188.24300001142547,
+          "duration_ms": 188.9769000117667
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "no_business_calls": true,
+        "nonempty_response": true
+      }
+    },
+    {
+      "case_id": "clarification",
+      "request": "Peux-tu m'aider ?",
+      "expected_skill": null,
+      "expected_status": "waiting_clarification",
+      "passed": true,
+      "end_to_end_ms": 58362.184099969454,
+      "task_id": "1af043ca-7e05-45ed-82cd-f0703e44872f",
+      "skill": null,
+      "status": "waiting_clarification",
+      "iterations": 0,
+      "tool_calls": 0,
+      "retries": 0,
+      "response": "Quel type d'aide recherchez‑vous ?",
+      "error": null,
+      "tool_results": [],
+      "llm_operations": 1,
+      "llm_operation_ms": 58332.34949997859,
+      "api_duration_ms": 244.9221999850124,
+      "rate_limit_wait_ms": 58086.81890001753,
+      "prompt_tokens": 1118,
+      "completion_tokens": 56,
+      "total_tokens": 1174,
+      "operations_with_usage": 1,
+      "operations": [
+        {
+          "operation": "skill_routing",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "success": true,
+          "usage": {
+            "prompt_tokens": 1118,
+            "completion_tokens": 56,
+            "total_tokens": 1174
+          },
+          "rate_limit_wait_ms": 58086.81890001753,
+          "api_duration_ms": 244.9221999850124,
+          "duration_ms": 58332.34949997859
+        }
+      ],
+      "checks": {
+        "skill": true,
+        "status": true,
+        "no_task_error": true,
+        "no_tool_errors": true,
+        "business_data_unchanged": true,
+        "no_business_calls": true,
+        "nonempty_response": true,
+        "clarification_question": true
+      }
+    }
+  ],
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "passed": 7,
+  "executed": 7,
+  "planned": 7
+}

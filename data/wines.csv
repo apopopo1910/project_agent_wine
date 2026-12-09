@@ -1,0 +1,61 @@
+﻿wine_id,name,producer,country,region,appellation,vintage,color,grape_variety,body,acidity,tannins,sweetness,aromas,purchase_price,selling_price,stock_quantity,min_stock,target_stock,drinking_window_start,drinking_window_end,supplier_id
+1,Sancerre – Cuvée Aube,Domaine fictif 01,France,Loire,Sancerre,2023,white,Sauvignon blanc,light,high,none,dry,"citrus, herbs",10,30.0,9,4,24,2023,2028,1
+2,Chablis – Cuvée Aube,Domaine fictif 02,France,Bourgogne,Chablis,2023,white,Chardonnay,medium,high,none,dry,"lemon, mineral",14,40.8,6,4,24,2023,2028,2
+3,Meursault – Cuvée Aube,Domaine fictif 03,France,Bourgogne,Meursault,2023,white,Chardonnay,full,medium,none,dry,"butter, hazelnut",27,75.9,0,4,24,2023,2031,2
+4,Alsace Riesling – Cuvée Aube,Domaine fictif 04,France,Alsace,Alsace Riesling,2023,white,Riesling,light,high,none,dry,"lime, flowers",12,35.4,14,4,24,2023,2026,1
+5,Vouvray – Cuvée Aube,Domaine fictif 05,France,Loire,Vouvray,2023,white,Chenin blanc,medium,high,none,off-dry,"apple, quince",11,32.7,13,4,24,2023,2028,1
+6,Saint-Joseph – Cuvée Aube,Domaine fictif 06,France,Rhône,Saint-Joseph,2023,red,Syrah,full,medium,high,dry,"blackberry, pepper",19,54.3,13,4,24,2023,2031,3
+7,Saint-Émilion – Cuvée Aube,Domaine fictif 07,France,Bordeaux,Saint-Émilion,2023,red,Merlot,full,medium,high,dry,"plum, cedar",23,65.1,2,4,24,2023,2031,4
+8,Bourgogne Pinot Noir – Cuvée Aube,Domaine fictif 08,France,Bourgogne,Bourgogne Pinot Noir,2023,red,Pinot noir,light,high,low,dry,"cherry, raspberry",16,46.2,10,4,24,2023,2028,2
+9,Chinon – Cuvée Aube,Domaine fictif 09,France,Loire,Chinon,2023,red,Cabernet franc,medium,high,medium,dry,"red fruit, herbs",10,30.0,9,4,24,2023,2028,1
+10,Côtes de Provence – Cuvée Aube,Domaine fictif 10,France,Provence,Côtes de Provence,2023,rosé,"Grenache, Cinsault",light,medium,low,dry,"strawberry, citrus",9,27.3,23,4,24,2023,2026,3
+11,Champagne – Cuvée Aube,Domaine fictif 11,France,Champagne,Champagne,2023,sparkling,"Chardonnay, Pinot noir",medium,high,none,dry,"apple, brioche",25,70.5,0,4,24,2023,2028,5
+12,Sauternes – Cuvée Aube,Domaine fictif 12,France,Bordeaux,Sauternes,2023,white,Sémillon,full,medium,none,sweet,"apricot, honey",22,62.4,8,4,24,2023,2031,4
+13,Condrieu – Cuvée Aube,Domaine fictif 13,France,Rhône,Condrieu,2023,white,Viognier,full,low,none,dry,"peach, flowers",24,67.8,24,4,24,2023,2031,3
+14,Morgon – Cuvée Aube,Domaine fictif 14,France,Beaujolais,Morgon,2023,red,Gamay,medium,high,low,dry,"cherry, violet",12,35.4,2,4,24,2023,2028,4
+15,Pic Saint-Loup – Cuvée Aube,Domaine fictif 15,France,Languedoc,Pic Saint-Loup,2023,red,"Syrah, Grenache",full,medium,high,dry,"black fruit, spices",15,43.5,19,4,24,2023,2031,3
+16,Sancerre – Cuvée Roche,Domaine fictif 16,France,Loire,Sancerre,2022,white,Sauvignon blanc,light,high,none,dry,"citrus, herbs",14,40.8,0,4,24,2022,2029,1
+17,Chablis – Cuvée Roche,Domaine fictif 17,France,Bourgogne,Chablis,2022,white,Chardonnay,medium,high,none,dry,"lemon, mineral",18,51.6,7,4,24,2022,2029,2
+18,Meursault – Cuvée Roche,Domaine fictif 18,France,Bourgogne,Meursault,2022,white,Chardonnay,full,medium,none,dry,"butter, hazelnut",31,86.7,6,4,24,2022,2032,2
+19,Alsace Riesling – Cuvée Roche,Domaine fictif 19,France,Alsace,Alsace Riesling,2022,white,Riesling,light,high,none,dry,"lime, flowers",16,46.2,8,4,24,2022,2026,1
+20,Vouvray – Cuvée Roche,Domaine fictif 20,France,Loire,Vouvray,2022,white,Chenin blanc,medium,high,none,off-dry,"apple, quince",15,43.5,12,4,24,2022,2029,1
+21,Saint-Joseph – Cuvée Roche,Domaine fictif 21,France,Rhône,Saint-Joseph,2022,red,Syrah,full,medium,high,dry,"blackberry, pepper",23,65.1,2,4,24,2022,2032,3
+22,Saint-Émilion – Cuvée Roche,Domaine fictif 22,France,Bordeaux,Saint-Émilion,2022,red,Merlot,full,medium,high,dry,"plum, cedar",27,75.9,13,4,24,2022,2032,4
+23,Bourgogne Pinot Noir – Cuvée Roche,Domaine fictif 23,France,Bourgogne,Bourgogne Pinot Noir,2022,red,Pinot noir,light,high,low,dry,"cherry, raspberry",20,57.0,22,4,24,2022,2029,2
+24,Chinon – Cuvée Roche,Domaine fictif 24,France,Loire,Chinon,2022,red,Cabernet franc,medium,high,medium,dry,"red fruit, herbs",14,40.8,6,4,24,2022,2029,1
+25,Côtes de Provence – Cuvée Roche,Domaine fictif 25,France,Provence,Côtes de Provence,2022,rosé,"Grenache, Cinsault",light,medium,low,dry,"strawberry, citrus",13,38.1,23,4,24,2022,2029,3
+26,Champagne – Cuvée Roche,Domaine fictif 26,France,Champagne,Champagne,2022,sparkling,"Chardonnay, Pinot noir",medium,high,none,dry,"apple, brioche",29,81.3,12,4,24,2022,2029,5
+27,Sauternes – Cuvée Roche,Domaine fictif 27,France,Bordeaux,Sauternes,2022,white,Sémillon,full,medium,none,sweet,"apricot, honey",26,73.2,23,4,24,2022,2032,4
+28,Condrieu – Cuvée Roche,Domaine fictif 28,France,Rhône,Condrieu,2022,white,Viognier,full,low,none,dry,"peach, flowers",28,78.6,2,4,24,2022,2026,3
+29,Morgon – Cuvée Roche,Domaine fictif 29,France,Beaujolais,Morgon,2022,red,Gamay,medium,high,low,dry,"cherry, violet",16,46.2,19,4,24,2022,2029,4
+30,Pic Saint-Loup – Cuvée Roche,Domaine fictif 30,France,Languedoc,Pic Saint-Loup,2022,red,"Syrah, Grenache",full,medium,high,dry,"black fruit, spices",19,54.3,13,4,24,2022,2032,3
+31,Sancerre – Cuvée Clairière,Domaine fictif 31,France,Loire,Sancerre,2021,white,Sauvignon blanc,light,high,none,dry,"citrus, herbs",18,51.6,20,4,24,2021,2030,1
+32,Chablis – Cuvée Clairière,Domaine fictif 32,France,Bourgogne,Chablis,2021,white,Chardonnay,medium,high,none,dry,"lemon, mineral",22,62.4,0,4,24,2021,2030,2
+33,Meursault – Cuvée Clairière,Domaine fictif 33,France,Bourgogne,Meursault,2021,white,Chardonnay,full,medium,none,dry,"butter, hazelnut",35,97.5,24,4,24,2021,2033,2
+34,Alsace Riesling – Cuvée Clairière,Domaine fictif 34,France,Alsace,Alsace Riesling,2021,white,Riesling,light,high,none,dry,"lime, flowers",20,57.0,14,4,24,2021,2030,1
+35,Vouvray – Cuvée Clairière,Domaine fictif 35,France,Loire,Vouvray,2021,white,Chenin blanc,medium,high,none,off-dry,"apple, quince",19,54.3,2,4,24,2021,2030,1
+36,Saint-Joseph – Cuvée Clairière,Domaine fictif 36,France,Rhône,Saint-Joseph,2021,red,Syrah,full,medium,high,dry,"blackberry, pepper",27,75.9,6,4,24,2021,2033,3
+37,Saint-Émilion – Cuvée Clairière,Domaine fictif 37,France,Bordeaux,Saint-Émilion,2021,red,Merlot,full,medium,high,dry,"plum, cedar",31,86.7,11,4,24,2021,2033,4
+38,Bourgogne Pinot Noir – Cuvée Clairière,Domaine fictif 38,France,Bourgogne,Bourgogne Pinot Noir,2021,red,Pinot noir,light,high,low,dry,"cherry, raspberry",24,67.8,19,4,24,2021,2030,2
+39,Chinon – Cuvée Clairière,Domaine fictif 39,France,Loire,Chinon,2021,red,Cabernet franc,medium,high,medium,dry,"red fruit, herbs",18,51.6,16,4,24,2021,2030,1
+40,Côtes de Provence – Cuvée Clairière,Domaine fictif 40,France,Provence,Côtes de Provence,2021,rosé,"Grenache, Cinsault",light,medium,low,dry,"strawberry, citrus",17,48.9,14,4,24,2021,2026,3
+41,Champagne – Cuvée Clairière,Domaine fictif 41,France,Champagne,Champagne,2021,sparkling,"Chardonnay, Pinot noir",medium,high,none,dry,"apple, brioche",33,92.1,10,4,24,2021,2030,5
+42,Sauternes – Cuvée Clairière,Domaine fictif 42,France,Bordeaux,Sauternes,2021,white,Sémillon,full,medium,none,sweet,"apricot, honey",30,84.0,2,4,24,2021,2033,4
+43,Condrieu – Cuvée Clairière,Domaine fictif 43,France,Rhône,Condrieu,2021,white,Viognier,full,low,none,dry,"peach, flowers",32,89.4,12,4,24,2021,2033,3
+44,Morgon – Cuvée Clairière,Domaine fictif 44,France,Beaujolais,Morgon,2021,red,Gamay,medium,high,low,dry,"cherry, violet",20,57.0,16,4,24,2021,2030,4
+45,Pic Saint-Loup – Cuvée Clairière,Domaine fictif 45,France,Languedoc,Pic Saint-Loup,2021,red,"Syrah, Grenache",full,medium,high,dry,"black fruit, spices",23,65.1,9,4,24,2021,2033,3
+46,Sancerre – Cuvée Horizon,Domaine fictif 46,France,Loire,Sancerre,2020,white,Sauvignon blanc,light,high,none,dry,"citrus, herbs",22,62.4,8,4,24,2020,2031,1
+47,Chablis – Cuvée Horizon,Domaine fictif 47,France,Bourgogne,Chablis,2020,white,Chardonnay,medium,high,none,dry,"lemon, mineral",26,73.2,18,4,24,2020,2031,2
+48,Meursault – Cuvée Horizon,Domaine fictif 48,France,Bourgogne,Meursault,2020,white,Chardonnay,full,medium,none,dry,"butter, hazelnut",39,108.3,0,4,24,2020,2034,2
+49,Alsace Riesling – Cuvée Horizon,Domaine fictif 49,France,Alsace,Alsace Riesling,2020,white,Riesling,light,high,none,dry,"lime, flowers",24,67.8,2,4,24,2020,2031,1
+50,Vouvray – Cuvée Horizon,Domaine fictif 50,France,Loire,Vouvray,2020,white,Chenin blanc,medium,high,none,off-dry,"apple, quince",23,65.1,9,4,24,2020,2031,1
+51,Saint-Joseph – Cuvée Horizon,Domaine fictif 51,France,Rhône,Saint-Joseph,2020,red,Syrah,full,medium,high,dry,"blackberry, pepper",31,86.7,17,4,24,2020,2034,3
+52,Saint-Émilion – Cuvée Horizon,Domaine fictif 52,France,Bordeaux,Saint-Émilion,2020,red,Merlot,full,medium,high,dry,"plum, cedar",35,97.5,17,4,24,2020,2034,4
+53,Bourgogne Pinot Noir – Cuvée Horizon,Domaine fictif 53,France,Bourgogne,Bourgogne Pinot Noir,2020,red,Pinot noir,light,high,low,dry,"cherry, raspberry",28,78.6,14,4,24,2020,2031,2
+54,Chinon – Cuvée Horizon,Domaine fictif 54,France,Loire,Chinon,2020,red,Cabernet franc,medium,high,medium,dry,"red fruit, herbs",22,62.4,7,4,24,2020,2031,1
+55,Côtes de Provence – Cuvée Horizon,Domaine fictif 55,France,Provence,Côtes de Provence,2020,rosé,"Grenache, Cinsault",light,medium,low,dry,"strawberry, citrus",21,59.7,20,4,24,2020,2026,3
+56,Champagne – Cuvée Horizon,Domaine fictif 56,France,Champagne,Champagne,2020,sparkling,"Chardonnay, Pinot noir",medium,high,none,dry,"apple, brioche",37,102.9,2,4,24,2020,2031,5
+57,Sauternes – Cuvée Horizon,Domaine fictif 57,France,Bordeaux,Sauternes,2020,white,Sémillon,full,medium,none,sweet,"apricot, honey",34,94.8,23,4,24,2020,2034,4
+58,Condrieu – Cuvée Horizon,Domaine fictif 58,France,Rhône,Condrieu,2020,white,Viognier,full,low,none,dry,"peach, flowers",36,100.2,9,4,24,2020,2034,3
+59,Morgon – Cuvée Horizon,Domaine fictif 59,France,Beaujolais,Morgon,2020,red,Gamay,medium,high,low,dry,"cherry, violet",24,67.8,18,4,24,2020,2031,4
+60,Pic Saint-Loup – Cuvée Horizon,Domaine fictif 60,France,Languedoc,Pic Saint-Loup,2020,red,"Syrah, Grenache",full,medium,high,dry,"black fruit, spices",27,75.9,8,4,24,2020,2034,3
