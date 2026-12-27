@@ -1,17 +1,9 @@
-
 from harness.skill_registry import SkillDefinition
 
 
 SUPPLIER_ORDER_SKILL = SkillDefinition(
-
-    name="supplier_order",
-
-    description=(
-        "Prepare wine restocking plans, retrieve supplier "
-        "information and create draft purchase orders "
-        "subject to authorization and manager approval."
-    ),
-
+    name='supplier_order',
+    description='Prepare wine restocking plans, retrieve supplier information and create draft purchase orders subject to authorization and manager approval.',
     instructions="""
 You are a supplier order assistant for restaurant staff.
 
@@ -68,24 +60,38 @@ Provide:
 - Request clarification only when the missing
   information cannot be reliably retrieved or
   when a genuine ambiguity remains.
+
+WINE REFERENCE RESOLUTION:
+- When the user refers to a specific wine by name, use
+  resolve_wine_reference before asking for its ID or guessing one.
+- Pass the actual wine name, with vintage and producer only if explicitly known
+  from the conversation. Do not invent qualifiers to force a unique match.
+- If the result is unique, use the returned wine_id with the appropriate tool.
+- If no reference is found, explain that the catalogue search found no match;
+  ask for a corrected name when useful. Never invent an ID.
+- If several references match a singular request, present the candidates
+  with names and distinguishing details and request clarification if necessary.
+- For plural or aggregate requests, process all relevant matches when feasible.
+- When a valid wine ID is already supplied or established, no name lookup is needed.
+- General category or preference searches still use the appropriate search tool.
+- For a named wine, resolve its identity and supplier before creating a draft.
+- Never substitute a different wine or supplier without the user's agreement.
 """,
-
     allowed_tools=frozenset({
-        "get_wine_details",
-        "check_stock",
-        "get_low_stock_wines",
-        "get_supplier_details",
-        "prepare_restock_plan",
-        "create_purchase_order"
+        'get_wine_details',
+        'check_stock',
+        'get_low_stock_wines',
+        'get_supplier_details',
+        'prepare_restock_plan',
+        'create_purchase_order',
+        'resolve_wine_reference',
     }),
-
     examples=(
-        "Prepare un plan de reapprovisionnement.",
-        "Cree les bons de commande pour les vins en rupture.",
-        "Combien couterait le reapprovisionnement de la cave ?",
-        "Prepare une commande de 20 bouteilles du vin 1.",
-        "Quelles sont les coordonnees du fournisseur 2 ?"
+        'Prepare un plan de reapprovisionnement.',
+        'Cree les bons de commande pour les vins en rupture.',
+        'Combien couterait le reapprovisionnement de la cave ?',
+        'Prepare une commande de 20 bouteilles du vin 1.',
+        'Quelles sont les coordonnees du fournisseur 2 ?',
     ),
-
     allow_write=True
 )

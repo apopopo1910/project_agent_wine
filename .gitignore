@@ -1,23 +1,36 @@
-# Python
-__pycache__/
-*.pyc
-
-# Environnements virtuels
-.venv/
-venv/
-env/
-
-# Informations confidentielles
+# Local credentials and environment
 .env
 .env.*
 !.env.example
 
-# IDE
-.vscode/
-.idea/
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Logs
+# Local database and SQLite journal files
+data/restaurant.db
+data/restaurant.db-*
+
+# Runtime traces (may contain conversation or business data)
+artifacts/*trace*.jsonl
+artifacts/*trace*.log
 *.log
 
-# Cache
-.pytest_cache/
+# Local IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Evaluation intermediates
+artifacts/evaluation_traces_*/
+artifacts/evaluation_results_20*.json
+artifacts/*.jsonl

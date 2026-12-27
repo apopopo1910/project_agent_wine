@@ -17,10 +17,11 @@ from harness.tool_registry import build_tool_registry
 from harness.retry import RetryHandler
 
 
-# The same ten business tools as in the Harness. The registry hides writes
+# The same eleven business tools as in the Harness. The registry hides writes
 # unless the trusted application authorizes them. No task-specific filtering.
 BUSINESS_TOOLS = frozenset({
     "search_wines", "get_wine_details", "get_dish_details", "check_stock",
+    "resolve_wine_reference",
     "get_low_stock_wines", "get_maturity_alerts", "calculate_margin",
     "get_supplier_details", "prepare_restock_plan", "create_purchase_order",
 })

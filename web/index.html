@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wine Intelligence | Assistant caviste</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">W</span><div><strong>Wine Intelligence</strong><small>Assistant caviste</small></div></div>
+    <button class="new-session" id="new-session"><span aria-hidden="true">+</span> Nouvelle conversation</button>
+    <nav aria-label="Navigation">
+      <button id="chat-nav" class="nav-item selected" aria-current="page"><span class="nav-icon">▤</span> Assistant IA</button>
+      <button id="eval-nav" class="nav-item"><span class="nav-icon">▥</span> Évaluation</button>
+      <a href="/docs" target="_blank" rel="noopener" class="nav-item"><span class="nav-icon">⌘</span> Documentation API ↗</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="connection" id="connection"><i></i> Connexion en cours</span><p>Mode local de démonstration.<br>Aucun envoi fournisseur.</p></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">WINE INTELLIGENCE / WORKSPACE</span><h1 id="page-title">Assistant IA</h1></div><span class="local-badge">Agent Harness</span></header>
+    <div id="notice" role="alert" hidden></div>
+    <section id="chat-view" class="chat-layout" aria-label="Assistant IA">
+      <div class="chat-panel">
+        <div id="chat-history" class="history" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <span class="welcome-mark">W</span>
+            <h2>À votre service.</h2>
+            <p>Recherchez un accord, vérifiez vos stocks ou préparez un brouillon de commande.</p>
+            <div class="examples">
+              <button data-prompt="Pour le foie gras, propose un blanc doux en stock à 80 € maximum."><span>Accords mets-vins</span><small>Un blanc doux pour le foie gras</small></button>
+              <button data-prompt="Combien reste-t-il de bouteilles du vin numéro 28 ?"><span>Gestion des stocks</span><small>Vérifier la disponibilité du vin 28</small></button>
+              <button data-prompt="Calcule la marge du vin numéro 15."><span>Analyse de marge</span><small>Calculer les indicateurs du vin 15</small></button>
+            </div>
+          </div>
+        </div>
+        <section id="approval-panel" class="approval-panel" hidden aria-label="Validation humaine"></section>
+        <form id="chat-form" class="composer">
+          <label for="message" class="sr-only">Votre demande</label>
+          <textarea id="message" maxlength="4000" rows="2" placeholder="Écrivez votre demande…" required></textarea>
+          <div class="composer-bottom">
+            <label class="write-option"><input type="checkbox" id="write-authorized"> Autoriser un brouillon de commande</label>
+            <button type="submit" id="send" class="primary">Envoyer <span aria-hidden="true">↑</span></button>
+          </div>
+          <div id="composer-state" class="muted" aria-live="polite"></div>
+        </form>
+      </div>
+      <aside class="activity" aria-label="Suivi de l’exécution">
+        <div class="activity-head"><h2>Suivi de l’agent</h2><span class="activity-dot" id="activity-dot"></span></div>
+        <p class="muted">État actualisé automatiquement depuis FastAPI.</p>
+        <div class="current-job"><small>ÉTAT</small><strong id="job-status">Prêt</strong><span id="elapsed">—</span></div>
+        <ol class="timeline" id="timeline"><li class="idle">En attente d’une demande</li></ol>
+        <div class="metric-grid">
+          <div><small>Skill</small><strong id="metric-skill">—</strong></div>
+          <div><small>Outils</small><strong id="metric-tools">—</strong></div>
+          <div><small>Itérations</small><strong id="metric-iterations">—</strong></div>
+          <div><small>Résultat</small><strong id="metric-result">—</strong></div>
+        </div>
+        <p class="muted note">Les étapes internes du modèle ne sont pas encore affichées en direct. Un traitement Groq peut durer plusieurs minutes.</p>
+      </aside>
+    </section>
+    <section id="evaluation-view" hidden aria-label="Évaluation">
+      <div class="evaluation-heading"><h2>Baseline et Agent Harness</h2><p>Résultats du benchmark enregistré. Aucune exécution LLM supplémentaire.</p></div>
+      <div id="evaluation-content" aria-live="polite">Chargement…</div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,317 +1,122 @@
+"""Supplier tests using a new seeded SQLite database for every test.
 
-import sqlite3
+The demonstration database is never copied, reset or written by this suite.
+"""
 import tempfile
-
+import unittest
 from pathlib import Path
-from contextlib import closing
-from config import APPROVAL_THRESHOLD
+from unittest.mock import patch
 
 import data.database as db
-
-from tools.supplier_tools import (
-    get_supplier_details,
-    prepare_restock_plan,
-    create_purchase_order,
-    requires_approval,
-    money
-)
-
+from data import seed_database
+from config import APPROVAL_THRESHOLD
 from models.schemas import (
-    SupplierDetailsInput,
-    RestockPlanInput,
-    PurchaseOrderInput,
-    OrderItemInput
+    SupplierDetailsInput, RestockPlanInput, PurchaseOrderInput, OrderItemInput,
+)
+from tools.supplier_tools import (
+    get_supplier_details, prepare_restock_plan, create_purchase_order,
+    requires_approval, money,
 )
 
 
-original_db = db.DB_PATH
+class SupplierToolsTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.test_db = Path(temp.name) / "test_restaurant.db"
+        # Both modules have a DB_PATH constant. Patch both, before seeding.
+        # addCleanup restores the originals even if a test or setUp fails.
+        db_path_patch = patch.object(db, "DB_PATH", self.test_db)
+        db_path_patch.start()
+        self.addCleanup(db_path_patch.stop)
+        with patch.object(seed_database, "DB_PATH", self.test_db):
+            seed_database.main()
 
+        self.assertTrue(self.test_db.is_file())
+        self.assertEqual(db.DB_PATH, self.test_db)
+        wine = db.fetch_one("SELECT * FROM wines WHERE wine_id = 1")
+        self.assertIsNotNone(wine)
+        self.supplier_id = wine["supplier_id"]
+        self.initial_stock = wine["stock_quantity"]
+        self.assertEqual(self.order_count(), 0, "Seed CSV should contain no orders")
 
-with tempfile.TemporaryDirectory() as temp_dir:
+    def order_count(self):
+        return db.fetch_one("SELECT COUNT(*) AS total FROM purchase_orders")["total"]
 
-    test_db = Path(temp_dir) / "test_restaurant.db"
-
-    # Create a temporary database copy
-    with closing(sqlite3.connect(original_db)) as source:
-        with closing(sqlite3.connect(test_db)) as target:
-            source.backup(target)
-
-    db.DB_PATH = test_db
-
-    try:
-
-        # Reset orders in the temporary copy only
-        db.execute_query("DELETE FROM order_items")
-        db.execute_query("DELETE FROM purchase_orders")
-
-        # Retrieve a reference wine
-        wine = db.fetch_one("""
-            SELECT *
-            FROM wines
-            WHERE wine_id = 1
-        """)
-
-        supplier_id = wine["supplier_id"]
-        initial_stock = wine["stock_quantity"]
-
-
-        # ==========================================
-        # TEST 1: SUPPLIER DETAILS
-        # ==========================================
-
-        print("\nTEST 1 - Supplier details")
-
-        result = get_supplier_details(
-            SupplierDetailsInput(
-                supplier_id=supplier_id
-            )
+    def order_request(self, quantity, wine_id=1, supplier_id=None):
+        return PurchaseOrderInput(
+            supplier_id=self.supplier_id if supplier_id is None else supplier_id,
+            items=[OrderItemInput(wine_id=wine_id, quantity=quantity)],
         )
 
-        print(result.model_dump_json(indent=4))
+    def assert_stock_unchanged(self):
+        actual = db.fetch_one("SELECT stock_quantity FROM wines WHERE wine_id = 1")
+        self.assertEqual(actual["stock_quantity"], self.initial_stock)
 
-        assert result.supplier_id == supplier_id
+    def test_supplier_details(self):
+        result = get_supplier_details(SupplierDetailsInput(supplier_id=self.supplier_id))
+        self.assertEqual(result.supplier_id, self.supplier_id)
 
+    def test_restock_plan(self):
+        plan = prepare_restock_plan(RestockPlanInput())
+        self.assertTrue(plan.orders)
+        self.assertEqual(money(plan.total_amount),
+                         sum(money(order.total_amount) for order in plan.orders))
+        self.assertEqual(self.order_count(), 0, "Planning must not create orders")
+        self.assert_stock_unchanged()
 
-        # ==========================================
-        # TEST 2: RESTOCK PLAN
-        # ==========================================
+    def test_small_purchase_order(self):
+        result = create_purchase_order(self.order_request(2))
+        self.assertEqual(result.status, "draft")
+        self.assertIs(result.approval_required, False)
+        self.assertEqual(result.total_amount, 20.0)
+        self.assertIsNotNone(db.fetch_one(
+            "SELECT * FROM purchase_orders WHERE order_id = ?", (result.order_id,),
+        ))
+        self.assertEqual(self.order_count(), 1)
+        self.assert_stock_unchanged()
 
-        print("\nTEST 2 - Restock plan")
-
-        plan = prepare_restock_plan(
-            RestockPlanInput()
-        )
-
-        total_bottles = 0
-
-        for order in plan.orders:
-
-            print(
-                f"\nSupplier: {order.supplier_name}"
-            )
-
-            for item in order.items:
-
-                print(
-                    f"  {item.name} | "
-                    f"Quantity: {item.quantity} | "
-                    f"Total: {item.line_total} EUR"
-                )
-
-                total_bottles += item.quantity
-
-            print(f"Order total: {order.total_amount} EUR")
-            print(f"Approval: {order.approval_required}")
-
-        print(f"\nTotal bottles: {total_bottles}")
-        print(f"Grand total: {plan.total_amount} EUR")
-
-        assert plan.orders
-
-        assert money(plan.total_amount) == sum(
-            money(order.total_amount)
-            for order in plan.orders
-        )
-
-        # Planning must not create orders
-        assert db.fetch_one("""
-            SELECT COUNT(*) AS total
-            FROM purchase_orders
-        """)["total"] == 0
-
-
-        # ==========================================
-        # TEST 3: SMALL PURCHASE ORDER
-        # ==========================================
-
-        print("\nTEST 3 - Small purchase order")
-
-        request = PurchaseOrderInput(
-            supplier_id=supplier_id,
-            items=[
-                OrderItemInput(
-                    wine_id=1,
-                    quantity=2
-                )
-            ]
-        )
-
-        result = create_purchase_order(request)
-
-        print(result.model_dump_json(indent=4))
-
-        assert result.status == "draft"
-        assert result.approval_required is False
-        assert result.total_amount == 20.0
-
-        saved_order = db.fetch_one("""
-            SELECT *
-            FROM purchase_orders
-            WHERE order_id = ?
-        """, (result.order_id,))
-
-        assert saved_order is not None
-
-
-        # ==========================================
-        # TEST 4: DUPLICATE ORDER
-        # ==========================================
-
-        print("\nTEST 4 - Duplicate order")
-
-        try:
+    def test_duplicate_order(self):
+        request = self.order_request(2)
+        create_purchase_order(request)
+        with self.assertRaises(ValueError):
             create_purchase_order(request)
+        self.assertEqual(self.order_count(), 1)
 
-        except ValueError as error:
-            print(f"Expected error: {error}")
+    def test_approval_required(self):
+        result = create_purchase_order(self.order_request(60))
+        self.assertEqual(result.total_amount, 600.0)
+        self.assertEqual(result.status, "pending_approval")
+        self.assertIs(result.approval_required, True)
+        self.assertEqual(self.order_count(), 1)
+        self.assert_stock_unchanged()
 
-        else:
-            raise AssertionError(
-                "Duplicate order should be rejected."
-            )
+    def test_invalid_supplier(self):
+        with self.assertRaises(LookupError):
+            create_purchase_order(self.order_request(2, supplier_id=9999))
+        self.assertEqual(self.order_count(), 0)
 
-        # Reset orders for the next test
-        db.execute_query("DELETE FROM order_items")
-        db.execute_query("DELETE FROM purchase_orders")
+    def test_approval_boundary(self):
+        threshold = money(APPROVAL_THRESHOLD)
+        self.assertFalse(requires_approval(threshold - money(1)))
+        self.assertFalse(requires_approval(threshold))
+        self.assertTrue(requires_approval(threshold + money(1)))
 
+    def test_stock_unchanged(self):
+        create_purchase_order(self.order_request(2))
+        self.assert_stock_unchanged()
 
-        # ==========================================
-        # TEST 5: APPROVAL REQUIRED
-        # ==========================================
-
-        print("\nTEST 5 - Approval required")
-
-        request = PurchaseOrderInput(
-            supplier_id=supplier_id,
-            items=[
-                OrderItemInput(
-                    wine_id=1,
-                    quantity=60
-                )
-            ]
+    def test_supplier_mismatch(self):
+        other = db.fetch_one(
+            "SELECT wine_id FROM wines WHERE supplier_id != ? LIMIT 1",
+            (self.supplier_id,),
         )
-
-        result = create_purchase_order(request)
-
-        print(result.model_dump_json(indent=4))
-
-        assert result.total_amount == 600.0
-        assert result.status == "pending_approval"
-        assert result.approval_required is True
+        self.assertIsNotNone(other)
+        with self.assertRaises(ValueError):
+            create_purchase_order(self.order_request(2, wine_id=other["wine_id"]))
+        self.assertEqual(self.order_count(), 0)
+        self.assert_stock_unchanged()
 
 
-        # ==========================================
-        # TEST 6: INVALID SUPPLIER
-        # ==========================================
-
-        print("\nTEST 6 - Invalid supplier")
-
-        try:
-
-            create_purchase_order(
-                PurchaseOrderInput(
-                    supplier_id=9999,
-                    items=[
-                        OrderItemInput(
-                            wine_id=1,
-                            quantity=2
-                        )
-                    ]
-                )
-            )
-
-        except LookupError as error:
-            print(f"Expected error: {error}")
-
-        else:
-            raise AssertionError(
-                "Invalid supplier should be rejected."
-            )
-
-
-        # ==========================================
-        # TEST 7: APPROVAL BOUNDARY
-        # ==========================================
-
-        print("\nTEST 7 - Approval threshold")
-
-        assert requires_approval(money(499)) is False
-        assert requires_approval(money(500)) is False
-        assert requires_approval(money(501)) is True
-
-        print("Approval threshold validated.")
-
-
-        # ==========================================
-        # TEST 8: STOCK UNCHANGED
-        # ==========================================
-
-        print("\nTEST 8 - Stock unchanged")
-
-        current_stock = db.fetch_one("""
-            SELECT stock_quantity
-            FROM wines
-            WHERE wine_id = 1
-        """)["stock_quantity"]
-
-        assert current_stock == initial_stock
-
-        print("Stock has not been modified.")
-
-
-        # ==========================================
-        # TEST 9: SUPPLIER MISMATCH
-        # ==========================================
-
-        print("\nTEST 9 - Supplier mismatch")
-
-        other_wine = db.fetch_one("""
-            SELECT wine_id
-            FROM wines
-            WHERE supplier_id != ?
-            LIMIT 1
-        """, (supplier_id,))
-
-        before = db.fetch_one("""
-            SELECT COUNT(*) AS total
-            FROM purchase_orders
-        """)["total"]
-
-        try:
-            create_purchase_order(
-                PurchaseOrderInput(
-                    supplier_id=supplier_id,
-                    items=[
-                        OrderItemInput(
-                            wine_id=other_wine["wine_id"],
-                            quantity=2
-                        )
-                    ]
-                )
-            )
-
-        except ValueError as error:
-            print(f"Expected error: {error}")
-
-        else:
-            raise AssertionError(
-                "Supplier mismatch should be rejected."
-            )
-
-        after = db.fetch_one("""
-            SELECT COUNT(*) AS total
-            FROM purchase_orders
-        """)["total"]
-
-        assert before == after
-
-        print("\nAll tests passed!")
-
-    finally:
-
-        # Restore the original database path
-        db.DB_PATH = original_db
-
-
-print("Temporary test database deleted.")
-print("Original database unchanged.")
+if __name__ == "__main__":
+    unittest.main()

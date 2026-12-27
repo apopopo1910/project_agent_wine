@@ -10,7 +10,8 @@ from config import (
     MAX_ITERATIONS,
     MAX_TOOL_CALLS,
     GRAPH_RECURSION_LIMIT,
-    MAX_RETRIES
+    MAX_RETRIES,
+    APPROVAL_THRESHOLD
 )
 
 from models.schemas import TaskState, ToolCall
@@ -29,6 +30,9 @@ from harness.retry import RetryHandler, is_retryable
 from harness.rate_limiter import RateLimitBudgetError
 from harness.tracing import TraceLogger
 from harness.approval import ApprovalManager, ApprovalError
+from harness.approval_summary import format_approval_summary
+from harness.semantic_constraints import (PairingConstraints, PairingSelection,
+    EXTRACTION_INSTRUCTIONS, SELECTION_INSTRUCTIONS, verified_candidates, render_selection)
 
 
 # ==========================================
@@ -49,6 +53,7 @@ class GraphState(TypedDict, total=False):
     resume_clarification: bool
     clarification_answer: str
 
+    pairing_constraints: dict
     pending_tool_calls: list[dict]
 
     next_step: str
@@ -286,6 +291,29 @@ class AgentWorkflow:
             state["task_id"]
         )
 
+        # Extract once per graph invocation; a resumed clarification re-extracts
+        # from the complete dialogue. Each inference uses the global budget.
+        if task.skill == "wine_pairing" and "pairing_constraints" not in state:
+            if task.context.iteration_count >= MAX_ITERATIONS:
+                return self.fail_task(task, "Maximum iterations before constraint extraction.")
+            task.context.iteration_count += 1
+            self.state_manager.save_task(task)
+            dialogue = [m for m in state["messages"]
+                        if m.get("role") in {"user", "assistant"} and m.get("content")]
+            constraints = self.execute_llm_with_retry(task, lambda:
+                self.provider.generate_structured([
+                    {"role": "system", "content": EXTRACTION_INSTRUCTIONS},
+                    {"role": "user", "content": json.dumps(dialogue, ensure_ascii=False)}
+                ], PairingConstraints), "pairing_constraint_extraction")
+            constraints = PairingConstraints.model_validate(constraints)
+            state = {**state, "pairing_constraints": constraints.model_dump(mode="json")}
+            self.tracer.log(task.task_id, "pairing_constraints", constraints=state["pairing_constraints"])
+            if constraints.clarification_question is not None:
+                return self.finish_clarification(
+                    task, state, constraints.clarification_question.strip(),
+                    stage="pairing_constraint_extraction"
+                )
+
         # Check execution limit
 
         if task.context.iteration_count >= MAX_ITERATIONS:
@@ -317,6 +345,14 @@ class AgentWorkflow:
                 "set with include_out_of_stock=true and limit=60. Apply the user's "
                 "stock-status filters and requested report length only after retrieval. "
                 "Do not use a smaller database limit to implement a display limit."
+            )
+        if task.skill == "wine_pairing":
+            llm_messages[0]["content"] += (
+                "\nExtracted user constraints (JSON): " + json.dumps(state["pairing_constraints"], ensure_ascii=False)
+                + "\nRespect all hard constraints. Search with in_stock_only=true. "
+                  "Use matching search filters where supported; for alternatives search each relevant value "
+                  "or retrieve a broad complete set (limit=60). Never silently relax hard constraints. "
+                  "If a strict requirement is unsupported, request clarification or explain the limitation."
             )
         llm_tools = [*state["tools"], CLARIFICATION_TOOL]
         if not state.get("resume_approval"):
@@ -390,6 +426,7 @@ class AgentWorkflow:
             return {
                 "messages": messages,
                 "pending_tool_calls": calls,
+                **({"pairing_constraints": state["pairing_constraints"]} if task.skill == "wine_pairing" else {}),
                 "next_step": "execute_tools"
             }
 
@@ -489,6 +526,36 @@ class AgentWorkflow:
             task, answer, stock_selection=stock_selection
         )
 
+        if task.skill == "wine_pairing":
+            constraints = PairingConstraints.model_validate(state["pairing_constraints"])
+            evidence = [r for r in task.context.tool_results if r.success and r.data is not None]
+            if not constraints.unsupported_constraints and not any(
+                r.tool_name in {"search_wines", "get_wine_details"}
+                or (r.tool_name == "resolve_wine_reference" and r.data.get("status") == "not_found")
+                for r in evidence
+            ):
+                return self.fail_task(task, "No verified wine retrieval before pairing selection.")
+            candidates = verified_candidates(task.context.tool_results, constraints)
+            selection = PairingSelection(recommendations=[])
+            if candidates:
+                if task.context.iteration_count >= MAX_ITERATIONS:
+                    return self.fail_task(task, "Maximum iterations before pairing selection.")
+                task.context.iteration_count += 1
+                self.state_manager.save_task(task)
+                dialogue = [m for m in state["messages"] if m.get("role") in {"user", "assistant"} and m.get("content")]
+                dishes = [r.data for r in task.context.tool_results if r.success and r.tool_name == "get_dish_details"]
+                selection = self.execute_llm_with_retry(task, lambda:
+                    self.provider.generate_structured([
+                        {"role": "system", "content": SELECTION_INSTRUCTIONS},
+                        {"role": "user", "content": json.dumps({"conversation": dialogue,
+                            "constraints": constraints.model_dump(mode="json"),
+                            "eligible_candidates": candidates, "verified_dishes": dishes}, ensure_ascii=False)}
+                    ], PairingSelection), "pairing_recommendation_selection")
+                selection = PairingSelection.model_validate(selection)
+            validated_answer = render_selection(selection, candidates, constraints)
+            self.tracer.log(task.task_id, "pairing_selection", selection=selection.model_dump(mode="json"),
+                            eligible_ids=[row["wine_id"] for row in candidates])
+
         # Always report the authoritative persisted order decisions.
         validated_answer += self.order_status_footer(task)
 
@@ -569,17 +636,22 @@ class AgentWorkflow:
         except ValidationError as error:
             return self.fail_task(task, f"Invalid clarification arguments: {error}")
 
+        task.context.tool_call_count += 1
+        return self.finish_clarification(task, state, question, stage="control_tool")
+
+    def finish_clarification(
+        self, task: TaskState, state: GraphState, question: str, *, stage: str
+    ):
+        """Persist a clarification and pause the workflow."""
         # Keep a natural dialogue for resumption, not an unmatched tool call.
-        # The original tool call is already preserved in llm_response traces.
         messages = [*state["messages"], {"role": "assistant", "content": question}]
         task.context.messages = messages
-        task.context.tool_call_count += 1
         task.context.clarification_question = question
         task.context.final_response = None
         task.status = "waiting_clarification"
         self.state_manager.save_task(task)
         self.tracer.log(task.task_id, "clarification_required",
-                        question=question, stage="control_tool")
+                        question=question, stage=stage)
         return {"messages": messages, "pending_tool_calls": [], "next_step": "end"}
 
 
@@ -679,10 +751,8 @@ class AgentWorkflow:
         # a matching result in the conversation before pausing.
         if task.context.pending_order_ids:
             task.status = "waiting_approval"
-            ids = ", ".join(map(str, task.context.pending_order_ids))
-            task.context.final_response = (
-                f"Les commandes n° {ids} attendent la décision du gérant. "
-                "Aucune commande n'a été envoyée au fournisseur."
+            task.context.final_response = format_approval_summary(
+                task, APPROVAL_THRESHOLD
             )
             self.state_manager.save_task(task)
             self.tracer.log(

@@ -1,225 +1,137 @@
+"""Context construction tests; live model test is explicitly opt-in."""
+import os
+import unittest
 
-from harness.tool_registry import build_tool_registry
-from harness.skill_registry import build_skill_registry
 from harness.context_builder import ContextBuilder
+from harness.skill_registry import build_skill_registry
 from harness.skill_router import SkillRouter
-
-from models.llm_provider import OllamaProvider
+from harness.tool_registry import build_tool_registry
+from models.llm_provider import build_llm_provider
 from models.schemas import ToolCall
 
 
-# ==========================================
-# INITIALIZATION
-# ==========================================
-
-tool_registry = build_tool_registry()
-
-skill_registry = build_skill_registry(
-    tool_registry
-)
-
-builder = ContextBuilder(
-    skill_registry
-)
-
-provider = OllamaProvider()
-
-router = SkillRouter(
-    provider,
-    skill_registry
-)
+WINE_TOOLS = {
+    "search_wines", "get_wine_details", "get_dish_details",
+    "check_stock", "resolve_wine_reference",
+}
 
 
-# ==========================================
-# TEST 1: WINE PAIRING CONTEXT
-# ==========================================
+class ContextBuilderTests(unittest.TestCase):
+    def setUp(self):
+        self.tools = build_tool_registry()
+        self.skills = build_skill_registry(self.tools)
+        self.builder = ContextBuilder(self.skills)
 
-print("\nTEST 1 - Wine pairing context")
+    def assert_context_tools(self, context):
+        names = {spec["function"]["name"] for spec in context.tools}
+        self.assertEqual(names, set(context.allowed_tools))
+        self.assertEqual(len(context.tools), len(names))
+        return names
 
-context = builder.build(
-    user_request="Quel vin avec un bar au beurre blanc ?",
-    skill_name="wine_pairing"
-)
+    def test_wine_pairing_context(self):
+        context = self.builder.build(
+            user_request="Quel vin avec un bar au beurre blanc ?",
+            skill_name="wine_pairing",
+        )
+        self.assertEqual(context.skill_name, "wine_pairing")
+        self.assertEqual(self.assert_context_tools(context), WINE_TOOLS)
+        self.assertIs(context.allow_write, False)
 
-print("Skill:", context.skill_name)
-print("Allowed tools:", sorted(context.allowed_tools))
-print("Write access:", context.allow_write)
+    def test_inventory_context(self):
+        context = self.builder.build(
+            user_request="Quels vins sont en rupture ?",
+            skill_name="inventory_management",
+        )
+        names = self.assert_context_tools(context)
+        self.assertTrue({"check_stock", "calculate_margin",
+                         "get_low_stock_wines", "get_maturity_alerts"} <= names)
+        self.assertNotIn("create_purchase_order", names)
+        self.assertIs(context.allow_write, False)
+        expected = set(self.skills.get_skill("inventory_management").allowed_tools)
+        self.assertEqual(names, expected)
 
-assert context.skill_name == "wine_pairing"
-assert len(context.tools) == 4
-assert context.allow_write is False
-assert "search_wines" in context.allowed_tools
-assert "create_purchase_order" not in context.allowed_tools
+    def test_supplier_write_protection(self):
+        context = self.builder.build(
+            user_request="Prepare un reapprovisionnement.",
+            skill_name="supplier_order",
+        )
+        names = self.assert_context_tools(context)
+        self.assertIs(context.allow_write, False)
+        self.assertIn("prepare_restock_plan", names)
+        self.assertNotIn("create_purchase_order", names)
+        expected = set(self.skills.get_skill("supplier_order").allowed_tools)
+        self.assertEqual(names, expected - {"create_purchase_order"})
 
-print("PASS")
+    def test_authorized_write_access(self):
+        context = self.builder.build(
+            user_request="Cree une commande fournisseur.",
+            skill_name="supplier_order",
+            write_authorized=True,
+        )
+        names = self.assert_context_tools(context)
+        self.assertIs(context.allow_write, True)
+        self.assertIn("create_purchase_order", names)
+        self.assertEqual(names, set(self.skills.get_skill("supplier_order").allowed_tools))
 
+    def test_history(self):
+        context = self.builder.build(
+            user_request="Un bar au beurre blanc.",
+            skill_name="wine_pairing",
+            history=[
+                {"role": "user", "content": "Quel vin avec du poisson ?"},
+                {"role": "assistant", "content": "Quel poisson souhaitez-vous servir ?"},
+            ],
+        )
+        self.assertEqual(len(context.messages), 4)
+        self.assertEqual(context.messages[0]["role"], "system")
+        self.assertEqual(context.messages[-1]["content"], "Un bar au beurre blanc.")
 
-# ==========================================
-# TEST 2: INVENTORY CONTEXT
-# ==========================================
+    def test_read_only_stock_tool(self):
+        context = self.builder.build(
+            user_request="Combien de bouteilles du vin 1 ?",
+            skill_name="inventory_management",
+        )
+        result = self.tools.execute(
+            ToolCall(tool_name="check_stock", arguments={"wine_id": 1}),
+            allowed_tools=context.allowed_tools,
+            allow_write=context.allow_write,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["wine_id"], 1)
+        self.assertEqual(result.data["stock_quantity"], 9)
 
-print("\nTEST 2 - Inventory context")
-
-context = builder.build(
-    user_request="Quels vins sont en rupture ?",
-    skill_name="inventory_management"
-)
-
-print("Allowed tools:", sorted(context.allowed_tools))
-
-assert len(context.tools) == 6
-assert "check_stock" in context.allowed_tools
-assert "calculate_margin" in context.allowed_tools
-assert "create_purchase_order" not in context.allowed_tools
-
-print("PASS")
-
-
-# ==========================================
-# TEST 3: SUPPLIER WRITE PROTECTION
-# ==========================================
-
-print("\nTEST 3 - Supplier write protection")
-
-context = builder.build(
-    user_request="Prepare un reapprovisionnement.",
-    skill_name="supplier_order"
-)
-
-assert context.allow_write is False
-assert len(context.tools) == 5
-assert "create_purchase_order" not in context.allowed_tools
-
-print("PASS")
-
-
-# ==========================================
-# TEST 4: AUTHORIZED WRITE ACCESS
-# ==========================================
-
-print("\nTEST 4 - Authorized write access")
-
-context = builder.build(
-    user_request="Cree une commande fournisseur.",
-    skill_name="supplier_order",
-    write_authorized=True
-)
-
-assert context.allow_write is True
-assert len(context.tools) == 6
-assert "create_purchase_order" in context.allowed_tools
-
-print("PASS")
-
-
-# ==========================================
-# TEST 5: HISTORY
-# ==========================================
-
-print("\nTEST 5 - Conversation history")
-
-context = builder.build(
-    user_request="Un bar au beurre blanc.",
-    skill_name="wine_pairing",
-    history=[
-        {
-            "role": "user",
-            "content": "Quel vin avec du poisson ?"
-        },
-        {
-            "role": "assistant",
-            "content": "Quel poisson souhaitez-vous servir ?"
-        }
-    ]
-)
-
-assert len(context.messages) == 4
-assert context.messages[0]["role"] == "system"
-assert context.messages[-1]["content"] == "Un bar au beurre blanc."
-
-print("PASS")
-
-
-# ==========================================
-# TEST 6: REAL LLM TOOL CALLING
-# ==========================================
-
-print("\nTEST 6 - Real LLM tool calling")
-
-user_request = (
-    "Combien de bouteilles du vin numero 1 "
-    "avons-nous en stock ?"
-)
-
-# Step 1: Select skill
-routing = router.route(user_request)
-
-print("Selected skill:", routing.skill)
-
-assert routing.status == "selected"
-assert routing.skill == "inventory_management"
-
-# Step 2: Build context
-context = builder.build(
-    user_request=user_request,
-    skill_name=routing.skill
-)
-
-# Step 3: Send context to Ollama
-response = provider.chat_with_tools(
-    messages=context.messages,
-    tools=context.tools
-)
-
-print("\nLLM content:")
-print(response.content)
-
-print("\nLLM tool calls:")
-print(response.tool_calls)
-
-assert response.tool_calls, (
-    "The LLM did not request any tool."
-)
-
-# Step 4: Execute requested tools
-stock_result = None
-
-for tool_call in response.tool_calls:
-
-    tool_name = tool_call.function.name
-    arguments = dict(tool_call.function.arguments)
-
-    print("\nRequested tool:", tool_name)
-    print("Arguments:", arguments)
-
-    call = ToolCall(
-        tool_name=tool_name,
-        arguments=arguments
+    @unittest.skipUnless(
+        os.environ.get("RUN_LLM_INTEGRATION_TESTS") == "1",
+        "Set RUN_LLM_INTEGRATION_TESTS=1 to exercise the configured real LLM",
     )
+    def test_real_llm_tool_calling(self):
+        # Optional integration test, uses the configured provider rather than
+        # requiring a separately running Ollama service.
+        provider = build_llm_provider()
+        router = SkillRouter(provider, self.skills)
+        request = "Combien de bouteilles du vin numero 1 avons-nous en stock ?"
+        routing = router.route(request)
+        self.assertEqual(routing.status, "selected")
+        self.assertEqual(routing.skill, "inventory_management")
+        context = self.builder.build(user_request=request, skill_name=routing.skill)
+        self.assertIs(context.allow_write, False)
+        response = provider.chat_with_tools(messages=context.messages, tools=context.tools)
+        self.assertTrue(response.tool_calls, "The LLM did not request any tool.")
+        stock_result = None
+        for tool_call in response.tool_calls:
+            name = tool_call.function.name
+            result = self.tools.execute(
+                ToolCall(tool_name=name, arguments=dict(tool_call.function.arguments)),
+                allowed_tools=context.allowed_tools,
+                allow_write=False,
+            )
+            self.assertTrue(result.success, result.error_message)
+            if name in {"check_stock", "get_wine_details"}:
+                self.assertEqual(result.data["wine_id"], 1)
+                stock_result = result.data
+        self.assertIsNotNone(stock_result, "No requested wine stock was retrieved.")
+        self.assertEqual(stock_result["stock_quantity"], 9)
 
-    result = tool_registry.execute(
-        call,
-        allowed_tools=context.allowed_tools,
-        allow_write=context.allow_write
-    )
 
-    print(result.model_dump_json(indent=4))
-
-    assert result.success is True
-
-    if tool_name in {
-        "check_stock",
-        "get_wine_details"
-    }:
-        assert result.data["wine_id"] == 1
-        stock_result = result.data
-
-assert stock_result is not None, (
-    "The LLM did not retrieve the requested wine stock."
-)
-
-assert stock_result["stock_quantity"] == 9
-
-print("\nPASS")
-
-print("\nAll tests passed!")
+if __name__ == "__main__":
+    unittest.main()

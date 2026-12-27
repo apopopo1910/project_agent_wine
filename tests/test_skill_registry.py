@@ -1,256 +1,95 @@
-
-import json
+"""Unit tests for skill registration and least-privilege tool exposure."""
+import unittest
 
 from harness.tool_registry import build_tool_registry
-
-from harness.skill_registry import (
-    build_skill_registry,
-    SkillDefinition
-)
-
+from harness.skill_registry import build_skill_registry, SkillDefinition
 from models.schemas import ToolCall
 
 
-tool_registry = build_tool_registry()
-
-skill_registry = build_skill_registry(
-    tool_registry
-)
-
-
-# ==========================================
-# TEST 1: REGISTERED SKILLS
-# ==========================================
-
-print("\nTEST 1 - Registered skills")
-
-skills = skill_registry.list_skills()
-
-for name in skills:
-    print(f" - {name}")
-
-assert len(skills) == 3
-
-
-# ==========================================
-# TEST 2: GET SKILL
-# ==========================================
-
-print("\nTEST 2 - Get wine pairing skill")
-
-skill = skill_registry.get_skill("wine_pairing")
-
-print(f"Name: {skill.name}")
-print(f"Description: {skill.description}")
-print(f"Allowed tools: {sorted(skill.allowed_tools)}")
-print(f"Write access: {skill.allow_write}")
-
-assert skill.name == "wine_pairing"
-assert len(skill.allowed_tools) == 4
-assert skill.allow_write is False
-
-
-# ==========================================
-# TEST 3: SKILL SPECIFICATIONS
-# ==========================================
-
-print("\nTEST 3 - Skill specifications")
-
-specs = skill_registry.get_skill_specs()
-
-print(json.dumps(
-    specs,
-    indent=4,
-    ensure_ascii=False
-))
-
-assert len(specs) == 3
-
-
-# ==========================================
-# TEST 4: SKILL TOOL FILTERING
-# ==========================================
-
-print("\nTEST 4 - Wine pairing tools")
-
-specs = skill_registry.get_skill_tools(
-    "wine_pairing"
-)
-
-names = {
-    spec["function"]["name"]
-    for spec in specs
+WINE_TOOLS = {
+    "search_wines", "get_wine_details", "get_dish_details",
+    "check_stock", "resolve_wine_reference",
 }
 
-print(sorted(names))
 
-assert len(names) == 4
-assert "search_wines" in names
-assert "calculate_margin" not in names
-assert "create_purchase_order" not in names
+class SkillRegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.tools = build_tool_registry()
+        self.registry = build_skill_registry(self.tools)
 
+    def spec_names(self, skill, **kwargs):
+        specs = self.registry.get_skill_tools(skill, **kwargs)
+        names = {spec["function"]["name"] for spec in specs}
+        self.assertEqual(len(names), len(specs))
+        return names
 
-# ==========================================
-# TEST 5: WRITE PROTECTION
-# ==========================================
+    def test_registered_skills(self):
+        self.assertEqual(set(self.registry.list_skills()),
+                         {"wine_pairing", "inventory_management", "supplier_order"})
 
-print("\nTEST 5 - Supplier write protection")
+    def test_get_skill(self):
+        skill = self.registry.get_skill("wine_pairing")
+        self.assertEqual(skill.name, "wine_pairing")
+        self.assertEqual(set(skill.allowed_tools), WINE_TOOLS)
+        self.assertIs(skill.allow_write, False)
 
-specs = skill_registry.get_skill_tools(
-    "supplier_order"
-)
+    def test_skill_specifications(self):
+        self.assertEqual(len(self.registry.get_skill_specs()), 3)
 
-names = {
-    spec["function"]["name"]
-    for spec in specs
-}
+    def test_wine_pairing_tools(self):
+        self.assertEqual(self.spec_names("wine_pairing"), WINE_TOOLS)
 
-print(sorted(names))
+    def test_supplier_write_protection(self):
+        names = self.spec_names("supplier_order")
+        self.assertIn("prepare_restock_plan", names)
+        self.assertNotIn("create_purchase_order", names)
+        self.assertEqual(names, set(self.registry.get_skill("supplier_order").allowed_tools)
+                         - {"create_purchase_order"})
 
-assert len(names) == 5
-assert "create_purchase_order" not in names
+    def test_authorized_write_access(self):
+        names = self.spec_names("supplier_order", write_authorized=True)
+        self.assertIn("create_purchase_order", names)
+        self.assertEqual(names, self.spec_names("supplier_order") | {"create_purchase_order"})
+        self.assertEqual(names, set(self.registry.get_skill("supplier_order").allowed_tools))
 
+    def test_unknown_skill(self):
+        with self.assertRaises(LookupError):
+            self.registry.get_skill("unknown_skill")
 
-# ==========================================
-# TEST 6: AUTHORIZED WRITE ACCESS
-# ==========================================
+    def test_unknown_tool_in_skill(self):
+        invalid = SkillDefinition(
+            name="invalid_skill",
+            description="Test invalid skill",
+            instructions="Test",
+            allowed_tools=frozenset({"non_existent_tool"}),
+            examples=(),
+        )
+        with self.assertRaises(ValueError):
+            self.registry.register(invalid)
 
-print("\nTEST 6 - Authorized write access")
+    def test_duplicate_skill(self):
+        with self.assertRaises(ValueError):
+            self.registry.register(self.registry.get_skill("wine_pairing"))
 
-specs = skill_registry.get_skill_tools(
-    "supplier_order",
-    write_authorized=True
-)
+    def test_registry_integration(self):
+        skill = self.registry.get_skill("inventory_management")
+        self.assertNotIn("create_purchase_order", skill.allowed_tools)
+        result = self.tools.execute(
+            ToolCall(tool_name="check_stock", arguments={"wine_id": 1}),
+            allowed_tools=set(skill.allowed_tools), allow_write=False,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["wine_id"], 1)
 
-names = {
-    spec["function"]["name"]
-    for spec in specs
-}
-
-print(sorted(names))
-
-assert len(names) == 6
-assert "create_purchase_order" in names
-
-
-# ==========================================
-# TEST 7: UNKNOWN SKILL
-# ==========================================
-
-print("\nTEST 7 - Unknown skill")
-
-try:
-    skill_registry.get_skill("unknown_skill")
-
-except LookupError as error:
-    print(f"Expected error: {error}")
-
-else:
-    raise AssertionError(
-        "Unknown skill should be rejected."
-    )
-
-
-# ==========================================
-# TEST 8: UNKNOWN TOOL IN SKILL
-# ==========================================
-
-print("\nTEST 8 - Invalid skill definition")
-
-invalid_skill = SkillDefinition(
-    name="invalid_skill",
-    description="Test invalid skill",
-    instructions="Test",
-    allowed_tools=frozenset({
-        "non_existent_tool"
-    }),
-    examples=()
-)
-
-try:
-    skill_registry.register(invalid_skill)
-
-except ValueError as error:
-    print(f"Expected error: {error}")
-
-else:
-    raise AssertionError(
-        "Unknown tool should be rejected."
-    )
+    def test_forbidden_tool_execution(self):
+        skill = self.registry.get_skill("wine_pairing")
+        result = self.tools.execute(
+            ToolCall(tool_name="calculate_margin", arguments={"wine_id": 1}),
+            allowed_tools=set(skill.allowed_tools), allow_write=False,
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(result.error_type, "PermissionError")
 
 
-# ==========================================
-# TEST 9: DUPLICATE SKILL
-# ==========================================
-
-print("\nTEST 9 - Duplicate skill")
-
-try:
-    skill_registry.register(
-        skill_registry.get_skill("wine_pairing")
-    )
-
-except ValueError as error:
-    print(f"Expected error: {error}")
-
-else:
-    raise AssertionError(
-        "Duplicate skill should be rejected."
-    )
-
-
-# ==========================================
-# TEST 10: SKILL AND TOOL REGISTRY
-# ==========================================
-
-print("\nTEST 10 - Registry integration")
-
-skill = skill_registry.get_skill(
-    "inventory_management"
-)
-
-result = tool_registry.execute(
-
-    ToolCall(
-        tool_name="check_stock",
-        arguments={"wine_id": 1}
-    ),
-
-    allowed_tools=set(skill.allowed_tools),
-
-    allow_write=False
-)
-
-print(result.model_dump_json(indent=4))
-
-assert result.success is True
-assert result.data["wine_id"] == 1
-
-
-# ==========================================
-# TEST 11: FORBIDDEN TOOL EXECUTION
-# ==========================================
-
-print("\nTEST 11 - Forbidden tool execution")
-
-skill = skill_registry.get_skill("wine_pairing")
-
-result = tool_registry.execute(
-
-    ToolCall(
-        tool_name="calculate_margin",
-        arguments={"wine_id": 1}
-    ),
-
-    allowed_tools=set(skill.allowed_tools),
-
-    allow_write=False
-)
-
-print(result.model_dump_json(indent=4))
-
-assert result.success is False
-assert result.error_type == "PermissionError"
-
-
-print("\nAll tests passed!")
+if __name__ == "__main__":
+    unittest.main()

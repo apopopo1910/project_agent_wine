@@ -1,17 +1,9 @@
-
 from harness.skill_registry import SkillDefinition
 
 
 INVENTORY_SKILL = SkillDefinition(
-
-    name="inventory_management",
-
-    description=(
-        "Monitor wine inventory, identify low-stock wines, "
-        "check availability, identify maturity alerts and "
-        "calculate commercial profit margins."
-    ),
-
+    name='inventory_management',
+    description='Monitor wine inventory, identify low-stock wines, check availability, identify maturity alerts and calculate commercial profit margins.',
     instructions="""
 You are an inventory management assistant for restaurant staff.
 
@@ -64,24 +56,37 @@ Only exclude out-of-stock wines when the user explicitly
 requests their exclusion.
 
 Distinguish between low stock and out-of-stock wines.
+
+WINE REFERENCE RESOLUTION:
+- When the user refers to a specific wine by name, use
+  resolve_wine_reference before asking for its ID or guessing one.
+- Pass the actual wine name, with vintage and producer only if explicitly known
+  from the conversation. Do not invent qualifiers to force a unique match.
+- If the result is unique, use the returned wine_id with the appropriate tool.
+- If no reference is found, explain that the catalogue search found no match;
+  ask for a corrected name when useful. Never invent an ID.
+- If several references match a singular request, present the candidates
+  with names and distinguishing details and request clarification if necessary.
+- For plural or aggregate requests, process all relevant matches when feasible.
+- When a valid wine ID is already supplied or established, no name lookup is needed.
+- General category or preference searches still use the appropriate search tool.
+- Use the resolved ID for stock and margin calculations.
 """,
-
     allowed_tools=frozenset({
-        "search_wines",
-        "get_wine_details",
-        "check_stock",
-        "get_low_stock_wines",
-        "get_maturity_alerts",
-        "calculate_margin"
+        'search_wines',
+        'get_wine_details',
+        'check_stock',
+        'get_low_stock_wines',
+        'get_maturity_alerts',
+        'calculate_margin',
+        'resolve_wine_reference',
     }),
-
     examples=(
-        "Quels vins sont en rupture de stock ?",
-        "Quels vins devons-nous servir rapidement ?",
-        "Quelle marge réalisons-nous sur le Sancerre ?",
-        "Combien reste-t-il de bouteilles du vin numero 1 ?",
-        "Quels vins ont atteint leur seuil minimum ?"
+        'Quels vins sont en rupture de stock ?',
+        'Quels vins devons-nous servir rapidement ?',
+        'Quelle marge réalisons-nous sur le Sancerre ?',
+        'Combien reste-t-il de bouteilles du vin numero 1 ?',
+        'Quels vins ont atteint leur seuil minimum ?',
     ),
-
     allow_write=False
 )
